@@ -1,0 +1,20 @@
+# envs / build
+.venv/
+build/
+dist/
+__pycache__/
+*.spec
+*.pyc
+
+# user data / runtime (per-machine)
+settings.json
+profiles/
+*.log
+
+# scratch / dev tools / intermediates
+_*.py
+_*.json
+padtest.py
+gen_docs.py
+config.json
+docs/pages/

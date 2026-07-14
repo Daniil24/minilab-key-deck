@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniLab Key Deck</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- startup splash -->
+<div id="splash">
+  <div class="padlogo big" id="splashLogo"></div>
+  <div class="splash-title">MiniLab Key Deck</div>
+  <div class="splash-sub">MIDI → keys · light show</div>
+</div>
+
+<!-- closing animation -->
+<div id="closing">
+  <div class="padlogo big" id="closeLogo"></div>
+  <div class="splash-title" id="closeTitle"></div>
+</div>
+
+<div id="app">
+
+  <div class="header">
+    <div class="padlogo" id="hdrLogo"></div>
+    <div class="htext">
+      <div class="title" data-s="title">MiniLab Key Deck</div>
+      <div class="subtitle" data-s="subtitle"></div>
+    </div>
+    <div class="spacer"></div>
+    <select id="langSel" class="mini-sel"></select>
+  </div>
+
+  <!-- status / controls -->
+  <div class="card statuscard" id="statusCard">
+    <div class="statusbar">
+      <span class="pulse" id="pulse"><span class="dot"></span></span>
+      <span class="txt" id="statusTxt">—</span>
+      <span class="spacer"></span>
+      <span class="devwrap">
+        <span class="devdot" id="devDot"></span>
+        <select id="devSel" class="mini-sel"></select>
+        <button class="btn ghost small" id="refreshBtn" data-s="refresh"></button>
+      </span>
+    </div>
+    <div class="grid2">
+      <button class="btn big green startbtn" id="startBtn"><span data-s="start"></span></button>
+      <button class="btn big toggle" id="lightsBtn"><span class="em">💡</span><span data-s="lights"></span></button>
+    </div>
+  </div>
+
+  <!-- profiles -->
+  <div class="card">
+    <div class="sec" data-s="profile"></div>
+    <div class="row">
+      <select id="profSel" class="grow"></select>
+      <button class="btn" id="newProfBtn" data-s="new_profile"></button>
+      <button class="btn ghost" id="delProfBtn" data-s="delete"></button>
+    </div>
+  </div>
+
+  <!-- device view -->
+  <div class="card">
+    <div class="row wrap head-row">
+      <div class="sec nomargin" data-s="pads_sec"></div>
+      <span class="spacer"></span>
+      <button class="btn acc small" id="learnBtn"><span class="em">🎯</span><span data-s="learn"></span></button>
+    </div>
+    <div class="pads" id="pads"></div>
+
+    <div class="row head-row">
+      <div class="sec nomargin" data-s="keys_sec"></div>
+      <span class="spacer"></span>
+      <div class="octlabel" id="octLabel"></div>
+    </div>
+    <div class="pianowrap">
+      <div class="piano" id="piano"></div>
+    </div>
+    <div class="hint" id="learnHint" data-s="learn_hint"></div>
+  </div>
+
+  <!-- all bindings -->
+  <div class="card">
+    <div class="sec" data-s="all_bindings"></div>
+    <div id="bindList" class="bindlist"></div>
+  </div>
+
+  <!-- about / author -->
+  <div class="card author-card">
+    <div class="sec" data-s="support"></div>
+    <div class="arow">
+      <div class="padlogo" id="authLogo"></div>
+      <div class="ainfo">
+        <div class="abrand">Universe Music Records</div>
+        <div class="aauthor" id="aauthor"></div>
+        <div class="acopy" data-s="rights"></div>
+      </div>
+    </div>
+    <div class="row wrap abtns">
+      <button class="btn acc" id="tutBtn"><span class="em">🎓</span><span data-s="tutorial"></span></button>
+      <button class="btn ghost" id="tgBtn"><span class="em">✈️</span>Telegram</button>
+      <button class="btn ghost" id="mailBtn"><span class="em">✉️</span>Email</button>
+    </div>
+  </div>
+
+  <div class="tip" data-s="tip_admin"></div>
+  <div class="tip" data-s="hotkey_hint"></div>
+
+</div>
+
+<!-- tutorial -->
+<div class="overlay" id="tutOverlay">
+  <div class="modal tut">
+    <div class="tut-illus" id="tutIllus">👋</div>
+    <div class="tut-title" id="tutTitle"></div>
+    <div class="tut-body" id="tutBody"></div>
+    <div class="tut-ex" id="tutEx"></div>
+    <div class="dots" id="tutDots"></div>
+    <div class="bar">
+      <button class="btn ghost small" id="tutSkip"></button>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="tutPrev"></button>
+      <button class="btn acc" id="tutNext"></button>
+    </div>
+  </div>
+</div>
+
+<!-- assign modal -->
+<div class="overlay" id="assignOverlay">
+  <div class="modal">
+    <h3 data-s="assign_title"></h3>
+    <div class="msub"><span data-s="assign_for"></span> <b id="assignTarget"></b></div>
+
+    <div id="noteBox">
+    <div class="zlbl" id="softLbl" style="display:none">🕊 <span data-s="vel_soft"></span></div>
+    <div class="capture" id="capBox">
+      <div class="cap-key" id="capKey">—</div>
+      <div class="cap-hint" data-s="press_key"></div>
+    </div>
+    <input type="text" id="keyInput" placeholder="d / space / shift+a">
+    <div class="fldrow" data-s="or_type"></div>
+
+    <div class="sec2" data-s="mode"></div>
+    <div class="seg">
+      <button class="btn seg-btn on" id="modeHold" data-mode="hold"><span data-s="hold"></span></button>
+      <button class="btn seg-btn" id="modeTap" data-mode="tap"><span data-s="tap"></span></button>
+    </div>
+    <div class="modehint" id="modeHint"></div>
+
+    <label class="velrow"><input type="checkbox" id="velToggle"><span class="track"></span>
+      <span class="vellbl">🎚 <span data-s="vel_zones"></span></span></label>
+    <div id="zoneBox" style="display:none">
+      <div class="zlbl">💪 <span data-s="vel_hard"></span></div>
+      <input type="text" id="zHard" placeholder="shift+d" autocomplete="off">
+      <div class="slider-row">
+        <label data-s="vel_thresh"></label>
+        <input type="range" id="zThresh" min="1" max="127" value="64">
+        <span class="val" id="zThreshVal">64</span>
+      </div>
+      <div class="modehint" data-s="vel_hint"></div>
+    </div>
+    </div><!-- /noteBox -->
+
+    <div id="contBox" style="display:none">
+      <div class="sec2" data-s="cc_action"></div>
+      <div class="seg3">
+        <button class="btn seg-btn on" id="ccKeysBtn" data-cc="keys"><span data-s="cc_keys"></span></button>
+        <button class="btn seg-btn" id="ccWheelBtn" data-cc="wheel"><span data-s="cc_wheel"></span></button>
+        <button class="btn seg-btn" id="ccVolBtn" data-cc="volume"><span data-s="cc_volume"></span></button>
+      </div>
+      <div id="ccKeysBox">
+        <div class="zlbl">↑ <span data-s="cc_up"></span></div>
+        <input type="text" id="ccUp" placeholder="up / volup / w" autocomplete="off">
+        <div class="zlbl" style="margin-top:8px">↓ <span data-s="cc_down"></span></div>
+        <input type="text" id="ccDown" placeholder="down / voldown / s" autocomplete="off">
+      </div>
+      <div class="modehint" data-s="cc_hint"></div>
+    </div>
+
+    <div class="bar">
+      <button class="btn ghost" id="assignRemove" data-s="remove"></button>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="assignCancel" data-s="cancel"></button>
+      <button class="btn acc" id="assignSave" data-s="save"></button>
+    </div>
+  </div>
+</div>
+
+<!-- name / confirm modal -->
+<div class="overlay" id="nameOverlay">
+  <div class="modal">
+    <h3 id="nameTitle"></h3>
+    <div class="msub" id="nameMsg" style="display:none"></div>
+    <input type="text" id="nameInput" autocomplete="off">
+    <div class="bar">
+      <span class="spacer"></span>
+      <button class="btn ghost" id="nameCancel"></button>
+      <button class="btn acc" id="nameOk"></button>
+    </div>
+  </div>
+</div>
+
+<!-- learn waiting toast -->
+<div class="toast" id="learnToast"><span class="spin"></span><span data-s="learn_wait"></span></div>
+
+<script src="app.js"></script>
+</body>
+</html>
