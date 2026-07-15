@@ -23,6 +23,13 @@
 
 <div id="app">
 
+  <div id="updateBar" style="display:none">
+    <span class="em">🚀</span><span id="updateText"></span>
+    <span class="spacer"></span>
+    <button class="btn small" id="updateDl" data-s="download"></button>
+    <button class="btn small ghost" id="updateLater" data-s="later"></button>
+  </div>
+
   <div class="header">
     <div class="padlogo" id="hdrLogo"></div>
     <div class="htext">
@@ -105,8 +112,20 @@
     </div>
   </div>
 
+  <!-- support (TON) -->
+  <div class="card support-card">
+    <div class="sec" data-s="support_project"></div>
+    <div class="support-desc" data-s="support_desc"></div>
+    <div class="ton-row">
+      <code id="tonAddr"></code>
+      <button class="btn ghost small" id="copyTon" data-s="copy"></button>
+    </div>
+    <button class="btn acc wide" id="sendTon"><span class="em">💎</span><span data-s="send_ton"></span></button>
+  </div>
+
   <div class="tip" data-s="tip_admin"></div>
   <div class="tip" data-s="hotkey_hint"></div>
+  <div class="tip" id="verTip"></div>
 
 </div>
 

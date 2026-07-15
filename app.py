@@ -16,6 +16,11 @@ import keyinject as K
 import padshow
 from i18n import STRINGS, LANGS
 
+VERSION = "1.1"
+GITHUB_REPO = "Daniil24/minilab-key-deck"
+TON_ADDRESS = "UQAK1sIJqPVn9ND8JTOEUlrBFyAiVU0j6IiiXczTM7YmX4CB"
+TON_LINK = "https://app.tonkeeper.com/transfer/" + TON_ADDRESS
+
 # RES = read-only app resources (web/); DATA = user data (profiles/, settings) that
 # must persist across versions. When bundled by PyInstaller they live in different places.
 _FROZEN = getattr(sys, "frozen", False)
@@ -70,6 +75,20 @@ PRESETS = {
         [("d","hold"),("f","hold"),("j","hold"),("k","hold")],
         [("d","hold"),("f","hold"),("j","hold"),("k","hold")]),
     "osu! (Z-X)": {"n0:60":("z","tap"),"n0:62":("x","tap"),"n9:36":("z","tap"),"n9:37":("x","tap")},
+    "osu! mania (7K)": {
+        "n0:60":("s","hold"),"n0:62":("d","hold"),"n0:64":("f","hold"),"n0:65":("space","hold"),
+        "n0:67":("j","hold"),"n0:69":("k","hold"),"n0:71":("l","hold"),
+        "n9:36":("s","hold"),"n9:37":("d","hold"),"n9:38":("f","hold"),"n9:39":("space","hold"),
+        "n9:40":("j","hold"),"n9:41":("k","hold"),"n9:42":("l","hold")},
+    "Muse Dash (D-F / J-K)": _lanes(
+        [("d","hold"),("f","hold"),("j","hold"),("k","hold")],
+        [("d","hold"),("f","hold"),("j","hold"),("k","hold")]),
+    "Piano Tiles (4K)": _lanes(
+        [("d","tap"),("f","tap"),("j","tap"),("k","tap")],
+        [("d","tap"),("f","tap"),("j","tap"),("k","tap")]),
+    "Geometry Dash (пробел)": {
+        "n0:60":("space","tap"),"n0:62":("space","tap"),"n0:64":("space","tap"),
+        "n9:36":("space","tap"),"n9:37":("space","tap"),"n9:38":("space","tap")},
     "Clone Hero (5 ладов)": _lanes(
         [("a","hold"),("s","hold"),("d","hold"),("f","hold"),("g","hold"),("space","tap")],
         [("a","hold"),("s","hold"),("d","hold"),("f","hold"),("g","hold")],
@@ -129,6 +148,7 @@ class App:
 
         self._stop = False
         self._quit_requested = False
+        self._update = None        # {version, url} if a newer release exists
         self._tray_notified = False
         self._min_msg = STRINGS.get(self.lang, STRINGS["ru"]).get("tray_min", "")
 
@@ -291,6 +311,37 @@ class App:
         # one persistent thread; opens/holds the pad output only while lights_on
         padshow.run(active=lambda: self.lights_on, stop=lambda: self._stop)
 
+    @staticmethod
+    def _newer(a, b):
+        def parse(s):
+            out = []
+            for part in str(s).split("."):
+                num = ""
+                for ch in part:
+                    if ch.isdigit():
+                        num += ch
+                    else:
+                        break
+                out.append(int(num) if num else 0)
+            return out
+        pa, pb = parse(a), parse(b)
+        n = max(len(pa), len(pb)); pa += [0] * (n - len(pa)); pb += [0] * (n - len(pb))
+        return pa > pb
+
+    def _check_update(self):
+        try:
+            import urllib.request
+            url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+            req = urllib.request.Request(url, headers={"User-Agent": "MiniLabKeyDeck"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            tag = (data.get("tag_name") or "").lstrip("vV")
+            if tag and self._newer(tag, VERSION):
+                self._update = {"version": tag,
+                                "url": data.get("html_url") or f"https://github.com/{GITHUB_REPO}/releases/latest"}
+        except Exception:
+            pass
+
     def _hotkey_worker(self):
         # global hotkey Ctrl+Alt+M toggles mapping, even when unfocused/minimized
         import ctypes
@@ -322,6 +373,7 @@ class App:
             "running": self.mapping_enabled, "lights": self.lights_on,
             "tutorial_seen": self.tutorial_seen,
             "presets": list(PRESETS.keys()),
+            "version": VERSION, "ton_address": TON_ADDRESS, "ton_link": TON_LINK,
         }
 
     def state(self):
@@ -334,7 +386,7 @@ class App:
                 "connected": self.connected, "device": self.device,
                 "active": active, "hits": hits, "learned": learned,
                 "oct_lo": self._oct_base, "oct_hi": self._oct_base + 24,
-                "quit": self._quit_requested}
+                "quit": self._quit_requested, "update": self._update}
 
     def refresh_devices(self):
         self._scan_devices()
@@ -468,6 +520,7 @@ class App:
         threading.Thread(target=self._worker, daemon=True).start()
         threading.Thread(target=self._lights_worker, daemon=True).start()
         threading.Thread(target=self._hotkey_worker, daemon=True).start()
+        threading.Thread(target=self._check_update, daemon=True).start()
 
     def on_closing(self):
         # minimize to tray instead of quitting (if the tray is running)

@@ -276,6 +276,7 @@ function stopLearn(){
 /* ---------- status polling ---------- */
 let lastActive = new Set();
 let closing = false;
+let curUpdate = null, updateShown = false;
 async function poll(){
   let st; try{ st=await api().state(); }catch(e){ return; }
   // status card
@@ -295,6 +296,11 @@ async function poll(){
   lastActive.forEach(c=>{ if(!now.has(c)) markActive(c,false); });
   lastActive=now;
   if(st.oct_lo!=null) updateBand(st.oct_lo, st.oct_hi);
+  if(st.update && !updateShown){
+    curUpdate=st.update; updateShown=true;
+    $("#updateText").textContent = (S.update_available||"Update available")+" v"+st.update.version;
+    $("#updateBar").style.display="flex";
+  }
   if(st.quit && !closing){
     closing=true;
     $("#closeTitle").textContent = (S.tray_quit||"Quit")+"…";
@@ -402,6 +408,15 @@ function bindUI(){
   $("#tutBtn").onclick=()=>openTut(0);
   $("#tgBtn").onclick=()=>api().open_url("https://t.me/universemusicrecords");
   $("#mailBtn").onclick=()=>api().open_url("mailto:doskin50@gmail.com");
+  // support (TON)
+  $("#copyTon").onclick=async()=>{
+    try{ await navigator.clipboard.writeText(M.ton_address); }catch(e){}
+    const b=$("#copyTon"), t=b.textContent; b.textContent=S.copied; setTimeout(()=>{b.textContent=t;},1200);
+  };
+  $("#sendTon").onclick=()=>api().open_url(M.ton_link);
+  // update banner
+  $("#updateDl").onclick=()=>{ if(curUpdate) api().open_url(curUpdate.url); };
+  $("#updateLater").onclick=()=>{ $("#updateBar").style.display="none"; };
   $("#tutNext").onclick=tutNext;
   $("#tutPrev").onclick=tutPrev;
   $("#tutSkip").onclick=closeTut;
@@ -455,6 +470,10 @@ function fillAuthor(){
   buildLogo($("#authLogo"));
   $("#aauthor").textContent = S.author + ": Оськин Даниил Андреевич";
 }
+function fillSupport(){
+  $("#tonAddr").textContent = M.ton_address || "";
+  $("#verTip").textContent = "MiniLab Key Deck v" + (M.version || "");
+}
 
 async function reloadAll(){
   M=await api().meta(); B=M.bindings; S=M.s;
@@ -473,7 +492,7 @@ async function init(){
   M=await api().meta(); B=M.bindings; S=M.s;
   document.documentElement.lang=M.lang;
   applyStrings();
-  fillLangs(); fillProfiles(); fillAuthor(); await fillDevices();
+  fillLangs(); fillProfiles(); fillAuthor(); fillSupport(); await fillDevices();
   buildPads(); buildPiano(); renderBindings();
   dragScroll($(".pianowrap")); dragScroll($("#pads"));
   bindUI();
